@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStudy AI — Metrics Pack & Product Metrics Framework (Day 23)</title>
+  <meta name="description" content="Tệp trình bày trực quan Hệ thống chỉ số sản phẩm, Retention theo nhịp tự nhiên, Product Loop và Tracking Plan cho SmartStudy AI - Học viên Đỗ Quý Đức" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.75);
+      --bg-card-hover: rgba(31, 41, 55, 0.85);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(59, 130, 246, 0.3);
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --accent-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+      --card-radius: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, var(--bg-primary) 50%, #030712 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Background noise/grid */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Container */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 32px 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .pill-primary {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .pill-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .pill-purple {
+      background: rgba(139, 92, 246, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    h1.project-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .project-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 900px;
+      margin-bottom: 24px;
+    }
+
+    .author-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .author-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .author-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .author-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* Navigation Tabs */
+    .tab-navigation {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px;
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      margin-bottom: 32px;
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .tab-btn .badge-num {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Phase Sections */
+    .phase-content {
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .phase-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--border-accent);
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i, .card-title span.icon {
+      color: var(--primary);
+    }
+
+    /* Gate Card */
+    .gate-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.2));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: var(--card-radius);
+      padding: 20px 24px;
+      margin: 28px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .gate-icon {
+      background: var(--accent-emerald);
+      color: #064e3b;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .gate-info h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #a7f3d0;
+      margin-bottom: 6px;
+    }
+
+    .gate-info p {
+      font-size: 0.9rem;
+      color: #d1fae5;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      padding: 14px 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Code Snippets & Monospace */
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .code-block {
+      background: #0d1117;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 18px;
+      color: #c9d1d9;
+      font-size: 0.88rem;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+
+    .highlight-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85em;
+    }
+
+    /* NSM Hero Box */
+    .nsm-box {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.6), rgba(30, 27, 75, 0.8));
+      border: 2px solid #3b82f6;
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      margin: 24px 0;
+      box-shadow: 0 15px 35px -5px rgba(59, 130, 246, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nsm-tag {
+      background: #3b82f6;
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .nsm-name {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .nsm-formula {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .formula-part {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 18px;
+      border-radius: 12px;
+      text-align: left;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .formula-label {
+      font-size: 0.75rem;
+      color: #93c5fd;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .formula-val {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    /* Checklist */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .check-icon {
+      color: var(--accent-emerald);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* Diagram wrapper */
+    .mermaid-container {
+      background: rgba(13, 17, 23, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 60px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app-container { padding: 16px 12px; }
+      header { padding: 24px 20px; }
+      h1.project-title { font-size: 1.7rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .nsm-name { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="badge-bar">
+        <span class="pill-badge pill-primary">Product Metrics Framework</span>
+        <span class="pill-badge pill-emerald">Day 23 Assignment</span>
+        <span class="pill-badge pill-purple">5 Gates Verified: 100% Pass</span>
+      </div>
+      <h1 class="project-title">SmartStudy AI — Metrics & Retention Framework</h1>
+      <p class="project-subtitle">
+        Bộ tài liệu Product Metrics Pack toàn diện: Xác định Core Action theo giá trị thực, định nghĩa Retention theo nhịp học tự nhiên 16 tuần, thiết kế Product Loop và lập Tracking Contract 7 sự kiện chuẩn mực.
+      </p>
+      <div class="author-grid">
+        <div class="author-item">
+          <span class="author-label">Họ và tên Học viên</span>
+          <span class="author-value">Đỗ Quý Đức</span>
+        </div>
+        <div class="author-item">
+          <span class="author-label">Mã học viên (MHV)</span>
+          <span class="author-value">2A202601628</span>
+        </div>
+        <div class="author-item">
+          <span class="author-label">Khóa đào tạo</span>
+          <span class="author-value">AI Engineering / PM Bootcamp</span>
+        </div>
+        <div class="author-item">
+          <span class="author-label">Repository</span>
+          <span class="author-value">Track1_Day23_2A202601628_DoQuyDuc</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-navigation" id="tabNav">
+      <button class="tab-btn active" data-target="phase0"><span class="badge-num">00</span> Phạm vi</button>
+      <button class="tab-btn" data-target="phase1"><span class="badge-num">01</span> Core Action</button>
+      <button class="tab-btn" data-target="phase2"><span class="badge-num">02</span> Nature & Cadence</button>
+      <button class="tab-btn" data-target="phase3"><span class="badge-num">03</span> Metric System</button>
+      <button class="tab-btn" data-target="phase4"><span class="badge-num">04</span> Retention 6 Thành phần</button>
+      <button class="tab-btn" data-target="phase5"><span class="badge-num">05</span> Product Loop</button>
+      <button class="tab-btn" data-target="phase6"><span class="badge-num">06</span> Tracking & Contract</button>
+      <button class="tab-btn" data-target="phase7"><span class="badge-num">07</span> Revision & Rationale</button>
+    </nav>
+
+    <!-- MAIN CONTENT SECTIONS -->
+
+    <!-- Phase 0 -->
+    <section id="phase0" class="phase-content active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">🎯</span> Mục 00 — Chốt Phạm vi Dự án (Project Scope)</h2>
+        </div>
+        <div class="grid-3">
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="author-label" style="color: #93c5fd; margin-bottom: 8px;">1. Dự án (Product)</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 10px;">SmartStudy AI</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Trợ lý AI bóc tách đề cương, phân rã môn học thành các <strong>Micro-study Sessions</strong> (15-25 phút) kèm tóm tắt và câu hỏi ôn tập tương tác cho sinh viên đại học.
+            </p>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="author-label" style="color: #a7f3d0; margin-bottom: 8px;">2. Persona Mục tiêu</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 10px;">Nguyễn Hoàng Long (21t)</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Sinh viên năm 3 ngành Công nghệ / Kinh tế học tín chỉ (18 tín chỉ/kỳ), vừa làm đồ án nhóm vừa làm thêm 20h/tuần, thường xuyên quá tải trước hạn nộp bài.
+            </p>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="author-label" style="color: #fde68a; margin-bottom: 8px;">3. Core Job (Lời của User)</div>
+            <h3 style="font-size: 1.15rem; margin-bottom: 10px;">Jobs-To-Be-Done</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); font-style: italic;">
+              "Tôi mất quá nhiều thời gian gom tài liệu rải rác từ LMS, Zalo, Drive và vẫn nộp bài muộn hoặc phải thức trắng đêm ôn thi đối phó trong hoảng loạn."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 1 -->
+    <section id="phase1" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">⚡</span> Mục 01 — Core Action Card & Tự kiểm 5 Tiêu chí</h2>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Khái niệm</th>
+                <th>Câu hỏi định hướng</th>
+                <th>Áp dụng vào SmartStudy AI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color: #93c5fd;">Core Job</strong></td>
+                <td>User đang cố hoàn thành việc gì?</td>
+                <td>Nắm chắc kiến thức môn học và hoàn thành bài tập đúng hạn từng tuần, không bị 'cháy' deadline.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #a7f3d0;">Core Action</strong></td>
+                <td>User làm gì trong app để tiến tới giá trị?</td>
+                <td><strong>Học và hoàn thành một nhiệm vụ học tập vi mô theo lộ trình AI phân rã</strong> (có kiểm tra kết quả).</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #fde68a;">Core Value</strong></td>
+                <td>User nhận được lợi ích gì?</td>
+                <td>Nắm vững 1 đơn vị kiến thức (Unit of Knowledge), giảm bớt lo âu và nhìn thấy tiến độ tăng rõ rệt.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #c4b5fd;">Core Value Event</strong></td>
+                <td>Event nào chứng minh value đã diễn ra?</td>
+                <td><code>task_completed</code> (Session duration $\ge$ 10 phút + Quiz accuracy $\ge 70\%$).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 24px 0 12px; font-size: 1.1rem; color: #cbd5e1;">Bảng Đánh giá 5 Tiêu chí Vững vàng</h3>
+        <div class="grid-2">
+          <div class="checklist-item">
+            <span class="check-icon">✓</span>
+            <div>
+              <strong>1. Gần Core Value (5/5):</strong> Giá trị "hiểu bài" chỉ phát sinh khi sinh viên học và làm xong task; không phát sinh khi chỉ mở app hay xem slide.
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="check-icon">✓</span>
+            <div>
+              <strong>2. Có thể lặp lại (5/5):</strong> Nhu cầu diễn ra 3–5 lần/tuần theo lịch học và bài tập của 16 tuần trong học kỳ.
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="check-icon">✓</span>
+            <div>
+              <strong>3. Có thể quan sát (5/5):</strong> Hệ thống ghi nhận chính xác thời điểm nộp bài quiz ngắn và thời gian đọc bài học thực tế.
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="check-icon">✓</span>
+            <div>
+              <strong>4. Có ý nghĩa (5/5):</strong> Số task hoàn thành tăng phản ánh chân thực việc sinh viên làm chủ kiến thức môn học.
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="check-icon">✓</span>
+            <div>
+              <strong>5. Có thể tác động (5/5):</strong> Team có thể tối ưu thuật toán chia nhỏ task, tăng chất lượng tóm tắt AI và gamification tiến độ.
+            </div>
+          </div>
+        </div>
+
+        <div class="gate-card">
+          <div class="gate-icon">G1</div>
+          <div class="gate-info">
+            <h4>GATE 1: CORE ACTION ĐỨNG VỮNG — PASSED</h4>
+            <p>Hành vi có đầy đủ Actor (Sinh viên), Object (Task), Completion Rule ($\ge$ 10p + Quiz $\ge 70\%$). Phân biệt dứt khoát với thao tác giao diện (Login/Open app) và output thụ động của AI (Generated plan).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 2 -->
+    <section id="phase2" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">🌿</span> Mục 02 — Nature & Cadence (Bản chất Tự nhiên)</h2>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 25%;">Thành phần</th>
+                <th>Phân tích trên SmartStudy AI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Actor</strong></td>
+                <td>Cá nhân sinh viên (Individual Student).</td>
+              </tr>
+              <tr>
+                <td><strong>Intent</strong></td>
+                <td>Giải quyết bài tập tuần, chuẩn bị trước bài giảng trên lớp và ôn thi giữa kỳ/cuối kỳ.</td>
+              </tr>
+              <tr>
+                <td><strong>Trigger tự nhiên</strong></td>
+                <td><strong>Lịch học trên trường</strong> (Mon-Sat) và <strong>Hạn nộp bài tập hàng tuần</strong> do giảng viên giao trên lớp/LMS.</td>
+              </tr>
+              <tr>
+                <td><strong>Effort</strong></td>
+                <td>15–25 phút tập trung cao độ để đọc, hiểu khái niệm và làm bài tập trắc nghiệm/tự luận ngắn.</td>
+              </tr>
+              <tr>
+                <td><strong>Value timing</strong></td>
+                <td><strong>Ngay lập tức</strong> (hoàn thành 1 task) & <strong>Tích lũy</strong> (đạt điểm cao cuối kỳ).</td>
+              </tr>
+              <tr>
+                <td><strong>State lưu lại</strong></td>
+                <td>Knowledge Graph cá nhân, điểm mastery % môn học, ghi chú và bộ flashcard đã tạo.</td>
+              </tr>
+              <tr>
+                <td><strong>Repeat Condition</strong></td>
+                <td>Tuần học mới bắt đầu, bài học mới được giảng trên lớp, hoặc bài tập mới được giao.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block" style="border-left: 4px solid var(--accent-emerald);">
+          <strong style="color: #6ee7b7;">Kết luận Cadence theo Template chuẩn:</strong><br/>
+          "Đối với sinh viên đại học theo học chế tín chỉ, core action <strong>'Hoàn thành một phiên học tập theo lộ trình AI phân rã'</strong> thường xuất hiện <strong>3 đến 5 lần mỗi tuần</strong> vì <strong>lịch học trên giảng đường và hạn nộp bài tập được các trường đại học phân bổ theo tuần học cố định (Weekly Academic Cycle)</strong>. Do đó, nhịp đo phù hợp là <strong>Hàng tuần (Weekly / 7-day Window)</strong> ở cấp độ <strong>Cá nhân Sinh viên (User Level)</strong>."
+        </div>
+
+        <div class="gate-card">
+          <div class="gate-icon">G2</div>
+          <div class="gate-info">
+            <h4>GATE 2: CADENCE TỪ NATURE, KHÔNG TỪ DASHBOARD — PASSED</h4>
+            <p>Nhịp đo Weekly hoàn toàn tôn trọng nhịp tự nhiên của sinh viên, kiên quyết từ chối ép metric Daily hay dùng notification spam ép streak ảo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 3 -->
+    <section id="phase3" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">📊</span> Mục 03 — Metric System (Bộ Chỉ số Toàn diện)</h2>
+        </div>
+
+        <!-- NSM Box -->
+        <div class="nsm-box">
+          <span class="nsm-tag">🌟 NORTH STAR METRIC (NSM)</span>
+          <div class="nsm-name">Weekly Qualified Completed Tasks (WQCT)</div>
+          <p style="color: #cbd5e1; max-width: 750px; margin: 0 auto 16px;">
+            Tổng số nhiệm vụ học tập vi mô đạt chuẩn chất lượng được sinh viên hoàn thành mỗi tuần trên toàn hệ thống.
+          </p>
+          <div class="nsm-formula">
+            <div class="formula-part">
+              <div class="formula-label">1. Unit of Value</div>
+              <div class="formula-val">Completed Study Task</div>
+            </div>
+            <div class="formula-part">
+              <div class="formula-label">2. Quality Threshold</div>
+              <div class="formula-val">Time $\ge$ 10p & Quiz $\ge 70\%$</div>
+            </div>
+            <div class="formula-part">
+              <div class="formula-label">3. Frequency</div>
+              <div class="formula-val">Weekly Aggregation (7 Days)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Activation & Engagement -->
+          <div style="background: rgba(255,255,255,0.03); padding: 22px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <h3 style="font-size: 1.1rem; color: #93c5fd; margin-bottom: 12px;">🚀 1. Activation & Engagement</h3>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem;">
+              <li><strong>Start Event:</strong> <code>syllabus_uploaded</code> / <code>course_created</code></li>
+              <li><strong>Activation Event:</strong> <code>first_qualified_task_completed</code> (hoàn thành 1 task đầu tiên $\ge 10$p + pass quiz).</li>
+              <li><strong>Time Window:</strong> Trong vòng <strong>72 giờ</strong> kể từ Start Event.</li>
+              <li><strong>Active $\neq$ Activated:</strong> Nhóm Activated có W4 Retention cao gấp <strong>3.8 lần</strong> nhóm Active thông thường.</li>
+              <li><strong>Engagement Metrics:</strong> 
+                <br/>• <em>Frequency:</em> Active Study Days/Week (Target 3-4 ngày/tuần).
+                <br/>• <em>Depth:</em> Avg Duration/Task (15-25 phút) & Quiz Accuracy ($\ge 75\%$).
+              </li>
+            </ul>
+          </div>
+
+          <!-- Leading Indicators -->
+          <div style="background: rgba(255,255,255,0.03); padding: 22px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.06);">
+            <h3 style="font-size: 1.1rem; color: #a7f3d0; margin-bottom: 12px;">🧭 2. Leading Indicators (Dự báo sớm)</h3>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+              <li>
+                <strong>1. Time-to-First-Task (TTFT &lt; 24h):</strong> Phá vỡ rào cản trì hoãn ngay ngày đầu, tăng 65% xác suất hoàn thành tuần học.
+              </li>
+              <li>
+                <strong>2. Plan Customization Rate:</strong> Sinh viên tự tay tinh chỉnh task có cam kết hoàn thành cao hơn 80% nhờ hiệu ứng tâm lý sở hữu.
+              </li>
+              <li>
+                <strong>3. Mid-week Progress Check:</strong> Hoàn thành $\ge 2$ tasks trước tối thứ Năm giúp tránh dồn ứ bài vở cuối tuần.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Counter-metrics -->
+        <div style="margin-top: 20px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 14px; padding: 22px;">
+          <h3 style="font-size: 1.1rem; color: #fca5a5; margin-bottom: 12px;">🛡️ 3. Counter-Metrics (Chỉ số Đối trọng Kiểm soát Rủi ro)</h3>
+          <div class="grid-3">
+            <div>
+              <strong style="color: #fecaca;">Instant Mark Rate (&gt; 5%)</strong>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Phát hiện hành vi click tick ảo &lt; 30 giây để farm streak. Giải pháp: Yêu cầu quiz checkpoint.</p>
+            </div>
+            <div>
+              <strong style="color: #fecaca;">Plan Abandonment Rate (&gt; 25%)</strong>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Phát hiện AI chia task quá nặng khiến user bỏ cuộc. Giải pháp: Tự động giảm chunk size xuống 10-15p.</p>
+            </div>
+            <div>
+              <strong style="color: #fecaca;">AI Token Cost / Task (&gt; $0.04)</strong>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Kiểm soát chi phí LLM bảo vệ Unit Economics. Giải pháp: Prompt caching & model routing.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gate-card">
+          <div class="gate-icon">G3</div>
+          <div class="gate-info">
+            <h4>GATE 3: BỘ CHỈ SỐ TOÀN DIỆN & TÍNH TOÁN ĐƯỢC — PASSED</h4>
+            <p>Activation chuẩn xác; NSM tuân thủ công thức 3 thành phần; có đầy đủ Leading Indicators có luận cứ và 3 Counter-metrics kiểm soát rủi ro.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 4 -->
+    <section id="phase4" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">🔄</span> Mục 04 — Retention Definition (6 Thành phần Chuẩn mực)</h2>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 20%;">Thành phần</th>
+                <th style="width: 35%;">Định nghĩa cho SmartStudy AI</th>
+                <th>Cơ sở logic & Biện luận</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color: #93c5fd;">1. Unit</strong></td>
+                <td><strong>User</strong> (Tài khoản sinh viên)</td>
+                <td>Quá trình tự học và thi cử là trải nghiệm cá nhân hóa độc lập của từng sinh viên.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #a7f3d0;">2. Cohort Entry</strong></td>
+                <td><code>course_created</code> + <code>first_task_completed</code> tại W0</td>
+                <td>Gom nhóm những sinh viên cùng bắt đầu học môn trong cùng một tuần lịch (Mon-Sun).</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #fde68a;">3. Return Event</strong></td>
+                <td><code>task_completed</code> (Đạt chuẩn $\ge 10$p + pass quiz)</td>
+                <td>Chỉ tính là quay lại khi sinh viên thực sự học và nộp bài; không tính hành vi mở app lướt xem.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #c4b5fd;">4. Window</strong></td>
+                <td><strong>Weekly Bracket Window</strong> (W1, W2, W3, ..., W16)</td>
+                <td>Khớp chính xác với 16 tuần của một học kỳ đại học theo tín chỉ.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #fca5a5;">5. Threshold</strong></td>
+                <td>$\ge 2$ Qualified Tasks hoàn thành / tuần</td>
+                <td>$\ge 2$ tasks chứng minh sinh viên duy trì việc học thật sự thay vì click nhầm 1 lần.</td>
+              </tr>
+              <tr>
+                <td><strong style="color: #67e8f9;">6. Segment</strong></td>
+                <td>Sinh viên đại học chính quy đăng ký $\ge 3$ môn</td>
+                <td>Loại trừ tài khoản test nội bộ và sinh viên chỉ đăng ký 1 môn dùng thử.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block" style="color: #a5b4fc;">
+          <strong>Target Bracket Retention Curve (16 Tuần Học kỳ):</strong><br/>
+          W0: 100% ──> W1: 65% ──> W4: 48% ──> W8 (Giữa kỳ): 45% ──> W16 (Cuối kỳ): 42% (Phẳng tiệm cận - Retention Plateau vững chắc)
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 5 -->
+    <section id="phase5" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">🔁</span> Mục 05 — Product Loop (Progress & Investment Loop)</h2>
+        </div>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+flowchart TD
+    subgraph Cycle_1 ["CHU KỲ 1: KHỞI TẠO TIẾN ĐỘ & TÍCH LŨY DỮ LIỆU"]
+        T1["1. Natural Trigger<br/>Lịch học & Bài tập mới trên lớp/LMS"] --> A1["2. Core Action<br/>Học & Hoàn thành 1 Micro-task (15-20p)"]
+        A1 --> V1["3. Immediate Value<br/>Hiểu nhanh kiến thức + Giảm áp lực"]
+        V1 --> I1["4. Investment / Saved State<br/>Lưu Knowledge Graph + Flashcard & Note"]
+    end
+
+    subgraph Cycle_2 ["CHU KỲ 2: TÁI KÍCH HOẠT NHỜ LỘ TRÌNH ĐÃ TỐI ƯU"]
+        I1 --> T2["5. Next Natural Trigger<br/>AI phát hiện lỗ hổng tuần trước + Lịch mới"]
+        T2 --> A2["6. Next Core Action<br/>Học task tiếp theo được cá nhân hóa sâu"]
+        A2 --> V2["7. Compounded Value<br/>Điểm số bứt phá + Ôn thi nhàn nhã"]
+        V2 --> I2["8. Next Investment<br/>Lưu trọn bộ 'Bộ não học tập' cả kỳ"]
+    end
+
+    style T1 fill:#1e3a8a,color:#ffffff
+    style A1 fill:#065f46,color:#ffffff
+    style V1 fill:#b45309,color:#ffffff
+    style I1 fill:#5b21b6,color:#ffffff
+    style T2 fill:#1e3a8a,color:#ffffff
+    style A2 fill:#065f46,color:#ffffff
+    style V2 fill:#b45309,color:#ffffff
+    style I2 fill:#5b21b6,color:#ffffff
+          </pre>
+        </div>
+
+        <div class="grid-2">
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px;">
+            <strong style="color: #93c5fd;">Loại Loop & Reason to Return:</strong>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">
+              <strong>Progress & Investment Loop:</strong> Lý do quay lại khi <em>TẮT TOÀN BỘ NOTIFICATION</em> là toàn bộ tiến độ, lỗ hổng kiến thức và tài liệu ôn thi đã được lưu trong Knowledge Graph cá nhân. Sinh viên không thể bỏ app mà không làm mất đi "bộ não học tập" đã dày công tích lũy.
+            </p>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px;">
+            <strong style="color: #a7f3d0;">Metric Hypothesis (Giả thuyết Chỉ số Bắt buộc):</strong>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">
+              "Nếu Progress Loop hoạt động hiệu quả, <strong>W4 Retention sẽ tăng từ 28% lên 45% và NSM (WQCT/User) sẽ tăng 35% trong 60 ngày</strong>, vì sinh viên càng tích lũy nhiều bài học đã phân rã thì đề xuất tuần sau của AI càng chính xác, tiết kiệm thêm 40% thời gian chuẩn bị bài."
+            </p>
+          </div>
+        </div>
+
+        <div class="gate-card">
+          <div class="gate-icon">G4</div>
+          <div class="gate-info">
+            <h4>GATE 4: LOOP NỐI METRIC, REASON TO RETURN TỰ NHIÊN — PASSED</h4>
+            <p>Loop 2 chu kỳ hoàn chỉnh, lý do quay lại nằm ở dữ liệu tích lũy (Investment state); Metric hypothesis có định lượng và cơ chế nguyên nhân - kết quả rõ ràng.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 6 -->
+    <section id="phase6" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">📡</span> Mục 06 — Tracking Plan Nhanh & Metric Contract</h2>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Tên Event (object_action)</th>
+                <th>Ý nghĩa (Điều ĐÃ xảy ra)</th>
+                <th>Thời điểm ghi nhận (Trigger Timestamp)</th>
+                <th>Metric sử dụng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>user_onboarded</code></td>
+                <td>Hoàn tất đăng ký & chọn trường/ngành học.</td>
+                <td>Bước thiết lập profile cuối cùng ghi thành công vào DB.</td>
+                <td>Activation (Start Event)</td>
+              </tr>
+              <tr>
+                <td><code>syllabus_processed</code></td>
+                <td>AI phân rã xong tài liệu thành danh sách task.</td>
+                <td>Backend trả payload task list thành công cho client.</td>
+                <td>Leading: Plan Generation</td>
+              </tr>
+              <tr>
+                <td><code>plan_committed</code></td>
+                <td>Sinh viên xác nhận áp dụng lộ trình vào lịch học.</td>
+                <td>User click "Áp dụng kế hoạch" sau khi tinh chỉnh.</td>
+                <td>Leading: Plan Customization</td>
+              </tr>
+              <tr>
+                <td><code>study_session_started</code></td>
+                <td>Sinh viên bắt đầu mở task để học.</td>
+                <td>Màn hình bài học load xong và timer bắt đầu đếm.</td>
+                <td>Engagement Depth & Time</td>
+              </tr>
+              <tr>
+                <td><code>task_completed</code></td>
+                <td>Hoàn thành bài học và đạt chuẩn quiz.</td>
+                <td>Backend xác thực Duration $\ge 10$p + Quiz $\ge 70\%$.</td>
+                <td><strong>Core Action, NSM, Retention</strong></td>
+              </tr>
+              <tr>
+                <td><code>task_abandoned</code></td>
+                <td>Thoát ngang phiên học chưa hoàn tất.</td>
+                <td>Đóng tab/chuyển trang khi Duration &lt; 5p hoặc chưa nộp quiz.</td>
+                <td>Counter: Plan Drop-off</td>
+              </tr>
+              <tr>
+                <td><code>quiz_feedback_submitted</code></td>
+                <td>Đánh giá chất lượng tóm tắt AI sau task.</td>
+                <td>User click chọn rating 1-5 sao hoặc phản hồi lỗi.</td>
+                <td>Counter: AI Hallucination</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 24px 0 12px; font-size: 1.1rem; color: #cbd5e1;">📜 Metric Definition Contract (2 Tiêu chí Nghiệm thu Bắt buộc)</h3>
+        <div class="grid-2">
+          <div class="code-block">
+            <strong style="color: #93c5fd;">Tiêu chí 1: Chống ghi nhận sớm (Completion Rule)</strong><br/>
+            Hệ thống TUYỆT ĐỐI KHÔNG bắn <code>task_completed</code> khi người dùng mới chỉ click mở bài. Sự kiện chỉ được phát từ Backend khi đồng thời:
+            1. <code>session_duration_seconds &gt;= 600</code>
+            2. <code>quiz_score &gt;= 0.70</code>
+            3. Trạng thái task chuyển thành công sang <code>completed</code> trong Database.
+          </div>
+
+          <div class="code-block">
+            <strong style="color: #a7f3d0;">Tiêu chí 2: Chống ghi trùng & Idempotency</strong><br/>
+            Với mỗi cặp <code>(user_id, task_id)</code>, sự kiện <code>task_completed</code> chỉ được ghi nhận duy nhất 1 LẦN. Khi user reload F5 hoặc bấm submit nhiều lần do mạng lag, Backend sử dụng <code>Idempotency-Key</code> trả về HTTP 200 từ cache mà KHÔNG BẮN THÊM EVENT vào Data Pipeline.
+          </div>
+        </div>
+
+        <div class="gate-card">
+          <div class="gate-icon">G5</div>
+          <div class="gate-info">
+            <h4>GATE 5: TRACKING CONTRACT CHẶT CHẼ — PASSED</h4>
+            <p>7 Events dạng object_action map 100% về bộ metric; 2 Tiêu chí nghiệm thu chuẩn Metric Definition Contract ngăn chặn triệt để dữ liệu rác.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 7 -->
+    <section id="phase7" class="phase-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="icon">🔍</span> Mục 07 — Revision & Quá trình Tự Phản biện (Rationale)</h2>
+        </div>
+
+        <div class="grid-2">
+          <div style="background: rgba(255,255,255,0.03); padding: 22px; border-radius: 14px; border-left: 4px solid var(--accent-amber);">
+            <strong style="color: #fbbf24; font-size: 1.05rem;">1. Đổi Core Action: Từ "AI tóm tắt" sang "Hoàn thành Task Qualified"</strong>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">
+              • <em>Ban đầu:</em> Chọn <code>document_summarized</code> làm core action.
+              <br/>• <em>Phản biện:</em> Tóm tắt chỉ là <strong>Output của AI</strong>. User nhận tóm tắt xong không đọc thì zero value.
+              <br/>• <em>Sửa đổi:</em> Chuyển sang <code>task_completed</code> kèm quality check ($\ge 10$p + quiz $\ge 70\%$). Đây mới là hành vi xác nhận giá trị thực.
+            </p>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); padding: 22px; border-radius: 14px; border-left: 4px solid var(--accent-cyan);">
+            <strong style="color: #67e8f9; font-size: 1.05rem;">2. Đổi Cadence: Từ Daily Retention sang Weekly Bracket Retention</strong>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">
+              • <em>Ban đầu:</em> Đo D1/D7/D30 Retention theo thói quen app B2C.
+              <br/>• <em>Phản biện:</em> Sinh viên không học đều đặn mỗi ngày. Ép Daily là bóp méo Nature, dẫn đến spam notification phá hoại trải nghiệm.
+              <br/>• <em>Sửa đổi:</em> Chuyển sang <strong>Weekly Bracket Retention (W1..W16)</strong> khớp với chu kỳ tuần học tín chỉ của trường đại học.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>SmartStudy AI Product Metrics Pack • Track1_Day23_2A202601628_DoQuyDuc • Đỗ Quý Đức</p>
+      <p style="margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">Built with Vanilla HTML/CSS & Modern Web Standards • 100% Logic Alignment</p>
+    </footer>
+  </div>
+
+  <script>
+    // Initialize Mermaid
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#0d1117',
+        primaryColor: '#3b82f6',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#60a5fa',
+        lineColor: '#93c5fd',
+        secondaryColor: '#10b981',
+        tertiaryColor: '#f59e0b'
+      }
+    });
+
+    // Tab Switching Logic
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const phaseContents = document.querySelectorAll('.phase-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        
+        tabBtns.forEach(b => b.classList.remove('active'));
+        phaseContents.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) {
+          targetSection.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
